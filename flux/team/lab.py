@@ -125,6 +125,7 @@ def run_exam(
     quality_grid: tuple[float, ...] = (60.0, 70.0, 80.0, 90.0),
 ) -> tuple[list[PeriodResult], dict]:
     cfg = build_engine_cfg(base_cfg, rules)
+    bars = bars.between_time("09:30", "15:59")   # regular session only: no pre/post-market skew
     all_days = sorted(set(bars.index.date))
     periods: list[PeriodResult] = []
     i = 0

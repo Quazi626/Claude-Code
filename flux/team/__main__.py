@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytz
 
@@ -32,7 +32,7 @@ def main(argv=None) -> int:
                                     "approve", "deny", "allow-paper", "kill"])
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--start", default="2019-01-01")
-    ap.add_argument("--end", default=datetime.now(ET).date().isoformat())
+    ap.add_argument("--end", default=(datetime.now(ET).date() - timedelta(days=3)).isoformat())  # free data plan cannot read the latest minutes
     a = ap.parse_args(argv)
     rules, state = load_rules(), StateStore()
 
