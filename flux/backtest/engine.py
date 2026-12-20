@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from datetime import time as dtime
 from datetime import timedelta
-from typing import Optional
+from typing import Callable, Optional
 
 import pandas as pd
 
@@ -100,6 +100,7 @@ def run_backtest(
     cfg,
     btc_daily: Optional[pd.Series] = None,
     starting_equity: float = 25000.0,
+    signal_filter: Optional[Callable] = None,
 ) -> list[Trade]:
     """Replay `bars` (intraday OHLCV, DatetimeIndex, tz-aware in ET) for one
     symbol day by day, generating FLUX signals, sizing/gating per the risk
@@ -108,6 +109,9 @@ def run_backtest(
     `daily_ohlc` must have one row per prior trading day with open/high/low/close,
     indexed by date, used to compute each day's floor pivots.
     `vix_daily` / `btc_daily`: Series indexed by date with the prior close.
+    `signal_filter(signal, window) -> bool`: optional extra gate applied to
+    every signal (used by the team's Scout/Strategist/quality bar); a False
+    return skips the entry.
     """
     schedule = cfg.get("schedule", default={})
     no_entries_before = parse_hhmm(schedule.get("no_entries_before", "09:45"))
@@ -231,7 +235,7 @@ def run_backtest(
                     volume_multiplier=float(sig_cfg.get("volume_multiplier", 1.0)),
                     pivot_reclaim_buffer_pct=float(sig_cfg.get("pivot_reclaim_buffer_pct", 0.05)),
                 )
-                if signal and signal.direction:
+                if signal and signal.direction and (signal_filter is None or signal_filter(signal, window)):
                     dte = vix_sizing.min_dte if vix_sizing.min_dte else int(dte_cfg.get("default", 0))
                     if not vix_sizing.allow_0dte:
                         dte = max(dte, vix_sizing.min_dte)

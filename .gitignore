@@ -8,3 +8,10 @@ logs/*.csv
 venv/
 KILL_SWITCH
 .DS_Store
+
+state/*
+!state/.gitkeep
+journal/*
+!journal/.gitkeep
+reports/*
+!reports/.gitkeep

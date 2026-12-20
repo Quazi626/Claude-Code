@@ -188,3 +188,20 @@ history for anything you'd actually draw conclusions from.
 - This is trading software; past backtest performance does not guarantee
   future results. Start in paper mode and validate behavior for a while
   before ever considering live trading.
+
+---
+
+## AI trading team (Scout / Strategist / Lab / Pilot / Shield / Journal / Coordinator)
+
+A team of single-job agents on top of FLUX, tuned to a $2,000 cash account trading
+SPY single-leg scalps (the paper stand-in for SPX) with a +$200/day goal.
+Start with [`docs/START_HERE.md`](docs/START_HERE.md). Your rules live in
+plain English in [`team_rules.yaml`](team_rules.yaml); agent definitions in
+[`.codex/agents/`](.codex/agents/); standing rules for any coding agent in
+[`AGENTS.md`](AGENTS.md); honest risks in [`docs/FINAL_CHECK.md`](docs/FINAL_CHECK.md).
+
+```
+python -m flux.team stress    # 7 failure tests
+python -m flux.team exam      # walk-forward exam on real data; the bot refuses to trade until it passes
+python -m flux.team status    # exam verdict, permissions, pending approvals
+```

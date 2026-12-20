@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# YOUR RULES, in plain English. Edit this file; no code needed.
+# Every agent reads these. The Shield enforces the money rules on EVERY order.
+# ---------------------------------------------------------------------------
+
+# --- Account ---------------------------------------------------------------
+starting_equity_usd: 2000        # your account size for now
+cash_account_only: true          # NO margin, ever, unless you change this yourself
+underlying: SPY                  # SPX index options are not on Alpaca; SPY is the paper stand-in
+
+# --- Per-trade rules -------------------------------------------------------
+max_position_pct_of_account: 50  # one high-quality trade may use up to 50% of the account
+stop_loss_pct: 20                # every trade has a 20% stop on the option price
+max_quote_age_seconds: 15        # refuse to enter on a price older than this
+stale_feed_flatten_seconds: 60   # if an open trade's price feed is this stale, close it
+
+# --- Daily rules -----------------------------------------------------------
+daily_target_usd: 200            # goal: +$200 or more a day. Trading continues after it.
+approval_cap_usd: 500            # at +$500 the day needs YOUR approval for any NEW trade.
+                                 # A trade already open may keep running past $500, but it
+                                 # is not allowed to close with the day's total below $500.
+daily_loss_limit_usd: 200        # at -$200 for the day: flatten and stop until tomorrow
+kill_drawdown_pct: 15            # at a 15% drop from peak equity: shut everything down
+                                 # (stays shut until you delete state/KILLED)
+
+# --- The exam (must pass before the bot may trade) ---------------------------
+benchmark_win_day_rate_pct: 60   # must make >= daily_target_usd on >= 60% of trading days
+min_test_days_per_period: 40     # a test period with fewer trading days does not count
+periods_must_pass_pct: 100       # every untouched test period must pass, not a lucky few
+allow_paper_without_exam: false  # false = the bot refuses to trade, even on paper
+exam_max_age_days: 30            # a passing exam older than this expires
+allow_estimated_option_prices: true  # true = Black-Scholes estimates allowed (labelled ESTIMATE)
+
+# --- Permissions -----------------------------------------------------------
+mode: paper                      # paper until YOU type "go live" (see docs/GO_LIVE.md)
+paper_permission: standing       # paper: you grant one standing OK; live: every order
+live_permission: each_order      # live: every single order needs your approval
+
+# --- Timing (US Eastern) -----------------------------------------------------
+no_entries_before: "09:45"
+force_close_by: "15:15"
+
+# --- Regime Scout thresholds ----------------------------------------------------
+regime:
+  nervous_vix: 22
+  free_fall_vix: 30
+  free_fall_day_drop_pct: 2.0     # SPY down this much on the day = free fall (with VIX high)
+  ranging_efficiency_max: 0.25    # low trend efficiency + low volatility = ranging
+  calm_vix_max: 18
+
+# --- Quality filter (higher quality is best) ------------------------------------
+min_quality_score: 70            # 0-100. Signals below this are skipped, not forced.
