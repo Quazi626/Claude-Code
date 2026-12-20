@@ -123,6 +123,7 @@ def run_exam(
     bars: pd.DataFrame, daily_ohlc: pd.DataFrame, vix_daily: pd.Series, base_cfg,
     rules: TeamRules, *, train_days: int = 126, test_days: int = 42,
     quality_grid: tuple[float, ...] = (60.0, 70.0, 80.0, 90.0),
+    progress: Optional[Callable[[str], None]] = None,
 ) -> tuple[list[PeriodResult], dict]:
     cfg = build_engine_cfg(base_cfg, rules)
     bars = bars.between_time("09:30", "15:59")   # regular session only: no pre/post-market skew
@@ -163,6 +164,11 @@ def run_exam(
         periods.append(PeriodResult(
             (tr[0], tr[-1]), (te[0], te[-1]), best_q, len(te), ev["traded"], ev["rate"],
             ev["avg"], ev["total"], ev["dd"], ev["bh_dd"], covers, not why, why))
+        if progress:
+            p = periods[-1]
+            progress(f"window {len(periods)}: test {p.test[0]}..{p.test[1]} "
+                     f"win-day {p.win_day_rate_pct:.0f}% avg/day ${p.avg_daily_pnl:+.0f} -> "
+                     f"{'PASS' if p.passed else 'FAIL'}")
         i += test_days
 
     return periods, verdict(periods, rules)

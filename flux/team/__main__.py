@@ -86,13 +86,24 @@ def _exam(a, rules, state) -> int:
     from flux.team.lab import format_table, run_exam
 
     start, end = dt.strptime(a.start, "%Y-%m-%d").date(), dt.strptime(a.end, "%Y-%m-%d").date()
-    client = FluxAlpacaClient.from_creds(cfg.creds)
-    bars = load_intraday_bars(client, rules.underlying, start, end, "5Min")
-    if bars.empty:
-        print("No bars returned: cannot run the exam.")
-        return 2
-    periods, verdict = run_exam(bars, load_daily_ohlc(client, rules.underlying, start, end),
-                                load_vix_daily(start, end), cfg, rules)
+    import pickle
+    from pathlib import Path
+    cache = Path(state.dir) / "cache" / f"{rules.underlying}_{start}_{end}.pkl"
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    if cache.exists():
+        bars, daily, vix = pickle.loads(cache.read_bytes())
+        print(f"Loaded cached real data from {cache.name}", flush=True)
+    else:
+        client = FluxAlpacaClient.from_creds(cfg.creds)
+        bars = load_intraday_bars(client, rules.underlying, start, end, "5Min")
+        if bars.empty:
+            print("No bars returned: cannot run the exam.")
+            return 2
+        daily, vix = load_daily_ohlc(client, rules.underlying, start, end), load_vix_daily(start, end)
+        cache.write_bytes(pickle.dumps((bars, daily, vix)))
+        print(f"Downloaded {len(bars):,} real bars (Alpaca) + VIX (Yahoo); cached.", flush=True)
+    periods, verdict = run_exam(bars, daily, vix, cfg, rules,
+                                progress=lambda m: print(m, flush=True))
     print(format_table(periods))
     print("\nVERDICT:", "PASS" if verdict["passed"] else "FAIL (the bot will refuse to trade)")
     for r in verdict["reasons"]:
